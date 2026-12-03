@@ -8,10 +8,10 @@ const presets=[
 {name:'Communication loss',mode:'Grid connected',solar:160,wind:80,battery:40,load:400,voltage:748,soc:61,temp:28,comm:'Offline'},
 {name:'Solar row shading',mode:'Grid connected',solar:180,wind:110,battery:-20,load:420,voltage:749,soc:64,temp:29,comm:'Online',profile:'solar-shade'},
 {name:'Wind turbine limited',mode:'Grid connected',solar:200,wind:85,battery:30,load:420,voltage:747,soc:58,temp:31,comm:'Online',profile:'wind-limited'}];
-let custom=null;try{custom=JSON.parse(localStorage.getItem('microgrid-custom'))}catch(e){}let index=0,view='overview',ack=false,shutdown=false;
+let custom=null;try{custom=JSON.parse(localStorage.getItem('microgrid-custom'))}catch(e){}let index=0,view='regional',ack=false,shutdown=false;
 const $=id=>document.getElementById(id), esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const equipmentSelection = {}; 
-const views={grid:['◫','Grid level','Utility feeder, breaker and site power exchange.'],overview:['▤','Microgrid level','DC bus, local sources, site load and power balance.'],battery:['▣','BESS · Battery storage','See the racks, modules and individual battery cells.'],solar:['☼','Solar PV','Compare panel and row output across the array.'],wind:['⌁','Wind generation','Inspect individual turbine output and operating state.'],engineering:['⚙','Engineering','Simulated equipment states and measurements.'],regional:['◉','Regional status','High-level demonstration of the three-tier SCADA concept.']};
+const views={regional:['◉','Corporate level','South Carolina grid overview and example site status.'],grid:['◫','Grid level','Utility feeder, breaker and site power exchange.'],overview:['▤','Microgrid level','DC bus, local sources, site load and power balance.'],battery:['▣','BESS · Battery storage','See the racks, modules and individual battery cells.'],solar:['☼','Solar PV','Compare panel and row output across the array.'],wind:['⌁','Wind generation','Inspect individual turbine output and operating state.'],engineering:['⚙','Engineering','Simulated equipment states and measurements.']};
 function data(){return index===presets.length&&custom?custom:presets[index]}
 function alarms(d){let a=[];if(d.voltage<720||d.voltage>780)a.push(['danger','DC bus voltage outside demo range',`${d.voltage} V; illustrative range 720–780 V.`]);if(d.soc<20)a.push(['warn','Low battery charge',`${d.soc}% state of charge.`]);if(d.temp>=50)a.push(['danger','Battery temperature high',`${d.temp} °C; illustrative threshold 50 °C.`]);if(d.comm!=='Online')a.push([d.comm==='Offline'?'danger':'warn','Communication '+d.comm.toLowerCase(),'Simulated device communications need attention.']);if(d.mode==='Islanded'&&d.solar+d.wind+d.battery!==d.load)a.push([d.load>d.solar+d.wind+d.battery?'danger':'warn','Power imbalance',`${Math.abs(d.solar+d.wind+d.battery-d.load)} kW ${d.solar+d.wind+d.battery<d.load?'shortfall':'surplus'}; not balanced by the utility.`]);if(d.profile==='solar-shade')a.push(['warn','PV row C shaded','Row C is producing less power than the other rows.']);if(d.profile==='wind-limited')a.push(['warn','Wind output limited','WT-02 is derated and WT-03 is on standby.']);if(shutdown)a.push(['danger','Simulated BESS disconnected','Battery output is set to zero in this demo.']);return a}
 function metric(label,value,unit,hint){return `<div class="card"><div class="metric-label">${label}</div><div class="value">${value} <small>${unit}</small></div><div class="hint">${hint}</div></div>`}
@@ -28,9 +28,32 @@ if (['grid', 'overview', 'battery', 'solar', 'wind'].includes(view)) {
 }
 else if (view === 'engineering' && d.comm === 'Offline') { $('content').innerHTML = statusStrip(d, exchange) + '<div class="layout">' + unavailablePanel() + alarmPanel + '</div>'; } 
 else if(view==='engineering'){$('content').innerHTML=statusStrip(d, exchange)+`<div class="layout"><div class="panel"><div class="panel-head"><div><h2>Equipment and communications</h2><p>Engineering-level status and calculated measurements</p></div>${badge}</div>${row('PCC breaker',d.mode==='Islanded'?'Open (simulated)':'Closed (simulated)')}${row('BESS connection',shutdown?'Open (simulated)':'Closed (simulated)')}${row('DC bus current · load estimate',(d.voltage?(1000*d.load/d.voltage).toFixed(1):'—')+' A')}${row('Battery power',d.battery+' kW')}${row('Utility exchange',d.mode==='Islanded'?'Disconnected':exchange+' kW (+ import)')}${row('Device communication',esc(d.comm))}${row('Protection relay',a.some(x=>x[0]==='danger')?'Alarm indicated':'No simulated trip')}${row('DX100 / PLC link','Conceptual only · no hardware connected')}<p class="legend">Current is a simple load / bus voltage estimate; breaker and relay states are illustrative, not protection logic.</p></div>${alarmPanel}</div>`}
-else{$('content').innerHTML=`<div class="metrics">${metric('DEMO SITES','4','','Illustrative regional portfolio')}${metric('SELECTED SITE','1','','Microgrid shown in other views')}${metric('SITE STATUS',status,'','Based on selected scenario')}${metric('GRID MODE',d.comm==='Offline'?'Unverified':d.mode==='Islanded'?'Islanded':'Connected','','Selected site')}</div><div class="panel"><div class="panel-head"><div><h2>Regional fleet</h2><p>Corporate-level overview · example sites, not actual installations</p></div>${badge}</div><div class="sites"><div class="site"><div><b>01 · Demonstration microgrid</b><small>Selected scenario · ${d.comm === 'Offline' ? 'Grid state unverified' : esc(d.mode)}</small></div>${badge}</div>${['02 · North site','03 · East site','04 · South site'].map(n=>`<div class="site"><div><b>${n}</b><small>Illustrative placeholder</small></div><span class="badge">STABLE</span></div>`).join('')}</div><p class="legend">The selected site links the regional, operator and engineering levels. Other sites are static placeholders.</p></div>`}
+else { $('content').innerHTML = stateOverview(d, status); }
  document.querySelectorAll('[data-go]').forEach(el=>{el.onclick=()=>{view=el.dataset.go;render()};el.onkeydown=e=>{if(el.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}}});if($('ack'))$('ack').onclick=()=>{ack=true;render()};if($('disconnect'))$('disconnect').onclick=()=>{if(confirm((shutdown?'Restore':'Disconnect')+' the simulated BESS? This only changes the mockup.')){shutdown=!shutdown;ack=false;render()}};
 }
+function setSidebarCollapsed(collapsed) {
+  document.body.classList.toggle('sidebar-collapsed', collapsed);
+  const button = $('sidebar-toggle');
+  button.textContent = collapsed ? 'Show sidebar' : 'Hide sidebar';
+  button.setAttribute('aria-expanded', String(!collapsed));
+}
+let sidebarStartsCollapsed = false;
+try { sidebarStartsCollapsed = localStorage.getItem('hmi-sidebar-collapsed') === 'true'; } catch {}
+setSidebarCollapsed(sidebarStartsCollapsed);
+$('sidebar-toggle').addEventListener('click', () => {
+  const collapsed = !document.body.classList.contains('sidebar-collapsed');
+  setSidebarCollapsed(collapsed);
+  try { localStorage.setItem('hmi-sidebar-collapsed', String(collapsed)); } catch {}
+});
+$('content').addEventListener('click', event => {
+  const site = event.target.closest('[data-site]');
+  if (!site) return;
+  selectedScSite = site.dataset.site;
+  const parentClass = site.classList.contains('map-site') ? 'map-site' : 'state-row';
+  render();
+  const target = $('content').querySelector('.' + parentClass + '[data-site="' + selectedScSite + '"]');
+  target?.focus({preventScroll: true});
+});
 $('content').addEventListener('click', event => {
   const tile = event.target.closest('[data-equipment]');
   if (!tile) return;
@@ -43,7 +66,9 @@ $('content').addEventListener('click', event => {
     }
   }
 });
-$('nav').onclick=e=>{let b=e.target.closest('[data-view]');if(b){view=b.dataset.view;render()}};$('scenario').onchange=e=>{index=Number(e.target.value);ack=false;shutdown=false;render()};$('edit').onclick=()=>{let d=data();for(let [k,v] of Object.entries(d))if($('form').elements[k])$('form').elements[k].value=v;$('modal').classList.remove('hidden')};$('cancel').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};$('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);custom=Object.fromEntries(f);for(let k of ['solar','wind','battery','load','voltage','soc','temp'])custom[k]=Number(custom[k]);try{localStorage.setItem('microgrid-custom',JSON.stringify(custom))}catch(e){}index=presets.length;ack=false;shutdown=false;$('modal').classList.add('hidden');render()};$('reset').onclick=()=>{if(confirm('Reset the demo and remove the saved custom scenario?')){custom=null;try{localStorage.removeItem('microgrid-custom')}catch(e){}index=0;view='overview';for(const key of Object.keys(equipmentSelection))delete equipmentSelection[key];ack=false;shutdown=false;render()}};render();
+$('nav').onclick=e=>{let b=e.target.closest('[data-view]');if(b){view=b.dataset.view;render()}};$('scenario').onchange=e=>{index=Number(e.target.value);ack=false;shutdown=false;render()};$('edit').onclick=()=>{let d=data();for(let [k,v] of Object.entries(d))if($('form').elements[k])$('form').elements[k].value=v;$('modal').classList.remove('hidden')};$('cancel').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};$('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);custom=Object.fromEntries(f);for(let k of ['solar','wind','battery','load','voltage','soc','temp'])custom[k]=Number(custom[k]);try{localStorage.setItem('microgrid-custom',JSON.stringify(custom))}catch(e){}index=presets.length;ack=false;shutdown=false;$('modal').classList.add('hidden');render()};$('reset').onclick=()=>{if(confirm('Reset the demo and remove the saved custom scenario?')){custom=null;try{localStorage.removeItem('microgrid-custom')}catch(e){}index=0;view='regional';selectedScSite='columbia';for(const key of Object.keys(equipmentSelection))delete equipmentSelection[key];ack=false;shutdown=false;render()}};render();
+
+
 
 
 
