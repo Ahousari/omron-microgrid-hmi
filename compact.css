@@ -86,4 +86,40 @@ footer { margin-top: 8px; color: #546d78; }
   .toolbar > div { max-width: 100%; }
   header { flex-wrap: wrap; }
 }
+@media (min-width: 1000px) and (max-height: 850px) {
+  main { padding-top: 8px; }
+  header .eyebrow, header #subtitle, .toolbar .note { display: none; }
+  header h1 { font-size: 24px; line-height: 1.15; }
+  .toolbar { margin: 6px 0; padding-block: 4px; }
+  .status-strip { padding: 5px 9px; margin-bottom: 6px; }
+  .status-strip h2 { font-size: 18px; line-height: 1.2; }
+  .status-strip p, .status-context { line-height: 1.25; }
+  .panel-head { margin-bottom: 6px; align-items: start; }
+  .panel-head h2 { margin-bottom: 2px; line-height: 1.2; }
+  .panel-head p { line-height: 1.25; }
+  .panel { padding-block: 8px; }
+  .line-node { gap: 2px; padding-block: 4px; }
+  .line-node b, .line-node small { line-height: 1.18; }
+  .micro-branch { grid-template-rows: 1fr 16px; }
+  .branch-arrow { line-height: 16px; }
+  .flow-track { height: 9px; }
+  .flow-key { gap: 4px; }
+  .flow-chip { padding-block: 3px; }
+  .equipment-tile { gap: 1px; min-height: 40px; line-height: 1.15; }
+  .equipment-inspector, .equipment-block { margin-top: 5px; }
+  .equipment-block.panel { margin-top: 0; }
+  .equipment-heading { margin-bottom: 4px; }
+  .equipment-inspector h3, .equipment-inspector dd, .equipment-inspector dt { line-height: 1.2; }
+  .bess-rack .equipment-heading h3 { margin: 0; font-size: 14px; }
+  .bess-rack .equipment-heading { margin-bottom: 4px; }
+  footer { margin-top: 4px; }
+}
+@media (min-width: 1000px) {
+  .bess-summary { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+}
+@media (min-width: 1180px) and (max-height: 800px) {
+  .display-stack:has(.one-line) { grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); align-items: start; }
+  .display-stack:has(.one-line) .micro-branches { gap: 4px; }
+  .display-stack:has(.one-line) .micro-branch small { font-size: 10px; }
+}
 

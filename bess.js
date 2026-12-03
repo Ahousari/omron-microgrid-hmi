@@ -67,8 +67,6 @@ function batteryDisplay(d) {
     <div class="bess-summary">
       ${metric('BESS POWER', Math.abs(d.battery), 'kW', d.battery > 0 ? 'Discharging' : d.battery < 0 ? 'Charging' : 'No power exchange')}
       ${metric('CELL VOLTAGE SPREAD', spread, 'mV', spread >= spreadLimit ? `High spread · demo threshold ${spreadLimit} mV` : `Within demo limit · below ${spreadLimit} mV`)}
-    </div>
-    <div class="readings">
       ${reserveReading(d)}
       ${meter('Hottest cell', hottest.temperature, '°C', `R${hottest.rack} · M${hottest.module} · C${hottest.cell} · alarm at ${bessLimits.hot} °C`, hottest.temperature, bessLimits.hot, heatTone)}
     </div>
@@ -83,5 +81,6 @@ function batteryDisplay(d) {
     ])}
   </section>`;
 }
+
 
 
