@@ -32,8 +32,9 @@ function stateOverview(d, status) {
     </div>
     <div class="state-layout">
       <div class="state-map" role="group" aria-label="Schematic map of South Carolina example sites">
-        <div class="state-outline" aria-hidden="true"></div>
+        <div class="state-map-canvas"><div class="state-outline" aria-hidden="true"></div>
         ${sites.map(site => `<button class="map-site ${tone(site.state)}" type="button" style="--map-x:${site.x}%;--map-y:${site.y}%" data-site="${site.id}" aria-pressed="${site.id === chosen.id}" aria-label="${site.city}, ${site.state}"><i class="site-dot ${tone(site.state)}"></i><b>${site.city}</b></button>`).join('')}
+        </div>
       </div>
       <div class="state-side">
         <div class="state-list" aria-label="Site statuses">
@@ -48,5 +49,6 @@ function stateOverview(d, status) {
     </div>
   </section>`;
 }
+
 
 

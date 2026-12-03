@@ -137,4 +137,6 @@ main { align-self: start; }
 @media (max-width: 759px) {
   .header-actions .fit-toggle { display: none; }
 }
+.state-map { container-type: size; display: grid; place-items: center; }
+.state-map-canvas { position: relative; width: min(100%, 140cqh); aspect-ratio: 7 / 5; }
 
