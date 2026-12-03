@@ -1,0 +1,59 @@
+.display-stack { display: grid; gap: 13px; min-width: 0; }
+.grid-line { display: grid; grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr); align-items: stretch; gap: 5px; }
+.line-node { color: #193342; background: #f3f7f8; border: 1px solid #d5e3e6; border-radius: 7px; padding: 10px; min-width: 0; text-align: left; display: grid; align-content: center; gap: 4px; }
+button.line-node:hover { background: #e4eff1; border-color: #7cabb4; }
+.line-node span { color: #4e6b77; font-size: 10px; font-weight: 750; letter-spacing: .08em; }
+.line-node small { color: inherit; font-size: 11px; }
+.flow-arrow, .branch-arrow { align-self: center; text-align: center; font-size: 20px; font-weight: 700; color: #477485; }
+.micro-branches { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.micro-branch { min-width: 0; display: grid; grid-template-rows: 1fr 24px; }
+.dc-bus { text-align: center; background: #1e4958; color: white; font-size: 12px; letter-spacing: .08em; padding: 6px 12px; border-radius: 4px; }
+.dc-bus strong { margin-left: 7px; letter-spacing: 0; }
+.site-load { width: fit-content; margin-inline: auto; text-align: center; padding: 6px 16px; }
+.equipment-block { margin-top: 14px; min-width: 0; }
+.equipment-heading { margin: 0 0 7px; font-size: 14px; }
+.equipment-map, .equipment-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.equipment-map.pv-map { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.equipment-map.wind-map { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.equipment-tile { display: grid; gap: 2px; min-width: 0; min-height: 58px; padding: 6px; text-align: left; background: #edf4f6; border: 1px solid #d5e2e7; border-radius: 5px; color: #1c3a48; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.equipment-tile:hover, .equipment-tile[aria-pressed=true] { outline: 2px solid #22617b; outline-offset: -2px; }
+.equipment-tile b, .equipment-tile small { font-size: 11px; }
+.equipment-tile strong { font-size: 14px; }
+.equipment-tile.good { background: #dcefe9; color: #215945; }
+.equipment-tile.off, .equipment-tile.offline { background: #e8ecee; color: #475b65; }
+.equipment-tile.warn { border-color: #e3c482; }
+.equipment-tile.danger { border-color: #e6a19b; }
+.equipment-inspector { background: #f5f8f9; border: 1px solid #dce7eb; border-radius: 7px; padding: 12px; margin-top: 13px; }
+.equipment-inspector h3 { margin: 0 0 8px; font-size: 14px; }
+.equipment-inspector dl { margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit,minmax(min(100%,120px),1fr)); }
+.equipment-inspector dt { color: #4c6874; font-size: 11px; }
+.equipment-inspector dd { margin: 2px 0 0; font-weight: 700; }
+.equipment-legend, .equipment-facts { color: #4c6874; font-size: 12px; margin-top: 8px; }
+nav button { min-width: 0; }
+@media (max-width: 900px) {
+  nav button { padding: 8px 3px; }
+  nav button span { display: block; font-size: 9px; }
+}
+@media (max-width: 600px) {
+  main { padding-inline: 9px; }
+  .panel { padding: 11px; }
+  .grid-line { grid-template-columns: 1fr; }
+  .flow-arrow { transform: rotate(90deg); line-height: 16px; }
+  .micro-branches { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .micro-branch:nth-child(-n+2) .branch-arrow { display: none; }
+  .micro-branch:nth-child(-n+2) { grid-template-rows: 1fr; }
+  .equipment-map.pv-map { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+.equipment-block.panel { margin-top: 0; }
+.equipment-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0 0 12px; }
+.equipment-facts .reading > strong { display: block; margin: 4px 0; }
+.equipment-heading > span { color: #4c6874; font-size: 11px; font-weight: normal; }
+@media (max-width: 450px) {
+  .equipment-facts { grid-template-columns: 1fr; }
+  .equipment-map.wind-map { grid-template-columns: 1fr; }
+}
+.unit-output { display: block; background: #d1dee2; height: 4px; border-radius: 2px; margin-top: 3px; overflow: hidden; }
+.unit-output i { display: block; height: 100%; background: #2e7286; }
+.warn .unit-output i { background: #a87419; }
+.good .unit-output i { background: #377f65; }
+

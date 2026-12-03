@@ -1,0 +1,71 @@
+.bess-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.bess-map-heading {
+  margin-top: 1.2rem;
+}
+
+.bess-display .equipment-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .25rem;
+}
+
+.bess-display .equipment-heading span {
+  color: #536c79;
+  font-size: .8rem;
+}
+
+.bess-racks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: .75rem;
+}
+
+.bess-rack {
+  min-width: 0;
+  padding: .7rem;
+  border: 1px solid #bfd0d6;
+  border-radius: 9px;
+  background: #f5f8f9;
+}
+
+.bess-module + .bess-module {
+  margin-top: .65rem;
+}
+
+.bess-module-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .25rem;
+  padding-bottom: .3rem;
+  color: #34515e;
+  font-size: .8rem;
+}
+
+.bess-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+}
+
+.bess-cells .equipment-tile {
+  min-width: 0;
+  width: 100%;
+  padding: .3rem;
+  font-size: .75rem;
+}
+
+@media (max-width: 440px) {
+  .bess-summary {
+    grid-template-columns: 1fr;
+  }
+}
+

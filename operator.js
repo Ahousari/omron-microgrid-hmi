@@ -17,6 +17,8 @@ function operatorSummary(d, exchange) {
   if (d.soc < 20) return ['warn', 'Battery reserve low', `${d.soc}% charge remains. The demo warning starts below 20%.`];
   if (islanded && exchange < 0) return ['warn', 'Islanded · surplus generation', `${-exchange} kW of local supply has no matching demand.`];
   if (islanded) return ['', 'Islanded · local sources cover demand', 'The utility is disconnected. Local supply matches the load.'];
+  if (d.profile === 'solar-shade') return ['warn', 'Solar row C is shaded', 'Open Solar PV to see which strings are producing less power.'];
+  if (d.profile === 'wind-limited') return ['warn', 'Wind farm output is limited', 'WT-02 is derated and WT-03 is on standby.'];
   if (exchange < 0) return ['', 'Local surplus is exported', `The utility is receiving ${-exchange} kW after site demand and battery charging.`];
   if (exchange > 0) return ['', 'Grid connected · utility supplementing supply', `The utility is supplying ${exchange} kW to cover the remaining demand.`];
   return ['', 'Local sources cover demand', 'The utility is connected with no net power exchange.'];
@@ -96,28 +98,11 @@ function gridPanel(d, exchange) {
     ${stationReadings(d)}</section>`;
 }
 
-function sourcePanel(d, source) {
-  const isBattery = source === 'battery';
-  const output = d[source];
-  const mode = isBattery ? batteryState(d) : output > 0 ? 'Supplying the DC bus' : 'No generation';
-  const localSupply = d.solar + d.wind + Math.max(0, d.battery);
-  const share = output > 0 && localSupply > 0 ? Math.round(100 * output / localSupply) : 0;
-  const highTemp = d.temp >= 50;
-  const reading = isBattery
-    ? `${reserveReading(d)}${meter('Battery temperature', d.temp, '°C', `${highTemp ? 'High temperature' : 'Below alarm threshold'} · alarm at 50 °C`, d.temp, 50, highTemp ? 'danger' : '')}`
-    : `${meter('Share of local supply', localSupply > 0 ? share : '—', localSupply > 0 ? '%' : '', localSupply > 0 ? 'Of total solar, wind and battery discharge. Utility import is excluded.' : 'No local sources are supplying power.', share, null)}${voltageReading(d)}`;
-  return `<section class="panel source-panel"><div class="source-main">
-    <div><div class="metric-label">${views[source][1].toUpperCase()}</div><h2>${mode}</h2></div>
-    <strong>${Math.abs(output)} <small>kW</small></strong></div>
-    <div class="readings">${reading}</div>
-    <button class="text-link" data-go="overview">‹ Back to grid overview</button>
-  </section>`;
-}
-
 function unavailablePanel() {
   return `<section class="panel unavailable">${panelHeader('Readings unavailable', 'The simulated communications link is offline.')}
     <p>Source output, load coverage, battery condition and bus voltage cannot be verified.</p>
   </section>`;
 }
+
 
 
